@@ -72,7 +72,7 @@ export function DeltaBadge({ update }: { update: CatalogUpdate }) {
 export function NewsWidget({ articles, action }: { articles: Article[]; action?: ReactNode }) {
   const [lead, ...rest] = articles.slice(0, 4);
   return (
-    <Widget title="Noticias" icon={Newspaper} action={action}>
+    <Widget title="Noticias" icon={Newspaper} to="/noticias" action={action}>
       {!lead ? (
         <p className="px-4 py-5 text-sm text-muted-foreground">Aún no hay noticias.</p>
       ) : (

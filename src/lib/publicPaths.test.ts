@@ -10,6 +10,7 @@ describe('isPublicPath', () => {
       '/guias',
       '/guias/0b6f',
       '/articulos/9a1c',
+      '/noticias',
       '/descargas',
       '/cambios-puntos',
       '/sobre',

@@ -6,27 +6,18 @@ import { LoadingSpinner } from "@/components/shared/LoadingSpinner";
 import { PageTransition } from "@/components/shared/PageTransition";
 import { RichTextRenderer } from "@/components/shared/RichText";
 import { Button } from "@/components/ui/button";
-import { deleteArticle, getArticleById, getMyLikes, toggleLike } from "@/db";
+import { NewsCard } from "@/components/news/NewsCards";
+import { deleteArticle, getArticleById, getArticles, getMyLikes, toggleLike } from "@/db";
+import { newsDate as formatDate, readingMinutes, relatedNews, reportCode } from "@/lib/news";
 import { useIsAdmin } from "@/lib/admin";
 import { useRequireAuth } from "@/lib/useRequireAuth";
 import type { Article } from "@/types";
-import { ArrowLeft, Newspaper, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Newspaper, Pencil, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("es-ES", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
-
-/** Short, stable reference code derived from the id — reads like a dispatch number. */
-function reportCode(id: string): string {
-  return id.replace(/-/g, "").slice(0, 6).toUpperCase();
-}
+const MORE = 3;
 
 export function ArticleDetailPage() {
   const { articleId } = useParams<{ articleId: string }>();
@@ -36,6 +27,7 @@ export function ArticleDetailPage() {
   const [article, setArticle] = useState<Article | null>(null);
   const [liked, setLiked] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [more, setMore] = useState<Article[]>([]);
 
   useEffect(() => {
     if (!articleId) return;
@@ -46,7 +38,10 @@ export function ArticleDetailPage() {
       })
       .catch((err) => console.error("Failed to load article:", err))
       .finally(() => setLoading(false));
+    getArticles(true).then(setMore);
   }, [articleId]);
+
+  const related = article ? relatedNews(article, more, MORE) : [];
 
   async function handleToggleLike() {
     if (!article) return;
@@ -69,7 +64,7 @@ export function ArticleDetailPage() {
     try {
       await deleteArticle(article.id);
       toast.success("Artículo eliminado");
-      navigate("/");
+      navigate("/noticias");
     } catch (err) {
       console.error("Failed to delete article:", err);
       toast.error("No se pudo eliminar el artículo.");
@@ -95,9 +90,9 @@ export function ArticleDetailPage() {
           <Button
             variant="outline"
             className="mt-4"
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/noticias")}
           >
-            Volver al inicio
+            Ver todas las noticias
           </Button>
         </div>
       </PageTransition>
@@ -117,10 +112,10 @@ export function ArticleDetailPage() {
             variant="ghost"
             size="sm"
             className="gap-2"
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/noticias")}
           >
             <ArrowLeft className="h-4 w-4" />
-            Inicio
+            Noticias
           </Button>
           {isAdmin && (
             <div className="flex items-center gap-2">
@@ -183,6 +178,8 @@ export function ArticleDetailPage() {
                   <span>{formatDate(article.createdAt)}</span>
                   <span aria-hidden>·</span>
                   <span>Sector: {article.tags[0] ?? "General"}</span>
+                  <span aria-hidden>·</span>
+                  <span>{readingMinutes(article.excerpt, article.content)} min de lectura</span>
                 </span>
                 <LikeButton
                   liked={liked}
@@ -210,6 +207,24 @@ export function ArticleDetailPage() {
 
         <CommentSection targetType="article" targetId={article.id} />
       </article>
+
+      {related.length > 0 && (
+        <section aria-label="Más noticias" className="mx-auto mt-14 max-w-6xl space-y-5">
+          <div className="flex items-center gap-3">
+            <h2 className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Más noticias</h2>
+            <span className="h-px flex-1 bg-border/60" />
+            <Link to="/noticias" className="flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+              Ver todas
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((a, i) => (
+              <NewsCard key={a.id} article={a} index={i} />
+            ))}
+          </div>
+        </section>
+      )}
     </PageTransition>
   );
 }

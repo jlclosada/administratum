@@ -23,6 +23,7 @@ import {
   Library,
   LogOut,
   Menu,
+  Newspaper,
   MessageCircle,
   Settings,
   ShieldCheck,
@@ -33,15 +34,17 @@ import {
 import { useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 
-// Primary: content the user comes to browse or reference.
-const primaryItems = [
-  { to: "/", icon: Home, label: "Inicio" },
+// Primary: content the user comes to browse or reference. `iconUntil2xl`:
+// below 1536px the label is only a tooltip, so the bar fits at 1280px.
+const primaryItems: { to: string; icon: typeof Home; label: string; iconUntil2xl?: boolean }[] = [
+  { to: "/", icon: Home, label: "Inicio", iconUntil2xl: true },
+  { to: "/noticias", icon: Newspaper, label: "Noticias" },
   { to: "/partidas", icon: Dices, label: "Partidas" },
   { to: "/comunidad", icon: Users, label: "Comunidad" },
   { to: "/competitivo", icon: Trophy, label: "Competitivo" },
   { to: "/catalogo-puntos", icon: Library, label: "Puntos" },
   { to: "/guias", icon: Brush, label: "Pintura" },
-  { to: "/descargas", icon: Download, label: "Descargas" },
+  { to: "/descargas", icon: Download, label: "Descargas", iconUntil2xl: true },
 ];
 
 function CountBadge({
@@ -115,7 +118,7 @@ export function Navbar() {
                 to={item.to}
                 title={item.label}
                 className={cn(
-                  "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors xl:whitespace-nowrap",
+                  "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors xl:whitespace-nowrap xl:px-2.5 2xl:px-3",
                   active
                     ? "bg-brand-soft text-foreground"
                     : "text-muted-foreground hover:bg-accent hover:text-foreground",
@@ -124,7 +127,7 @@ export function Navbar() {
                 <item.icon
                   className={cn("h-4 w-4 shrink-0", active && "text-primary")}
                 />
-                <span className="sr-only xl:not-sr-only">{item.label}</span>
+                <span className={item.iconUntil2xl ? "sr-only 2xl:not-sr-only" : "sr-only xl:not-sr-only"}>{item.label}</span>
               </NavLink>
             );
           })}
@@ -134,14 +137,14 @@ export function Navbar() {
               to="/admin"
               title="Admin"
               className={cn(
-                "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors xl:whitespace-nowrap",
+                "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors xl:whitespace-nowrap xl:px-2.5 2xl:px-3",
                 isItemActive(location.pathname, "/admin")
                   ? "bg-brand-soft text-foreground"
                   : "text-muted-foreground hover:bg-accent hover:text-foreground",
               )}
             >
               <ShieldCheck className="h-4 w-4 shrink-0" />
-              <span className="sr-only xl:not-sr-only">Admin</span>
+              <span className="sr-only 2xl:not-sr-only">Admin</span>
             </NavLink>
           )}
         </nav>
@@ -253,7 +256,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => openAuth("login")}
-              className="hidden rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:block"
+              className="hidden whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:block"
             >
               Iniciar sesión
             </button>

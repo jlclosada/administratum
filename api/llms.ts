@@ -41,6 +41,7 @@ const SECTIONS: [string, string, string][] = [
   ['Matrices de emparejamientos', '/competitivo/matrices', 'herramienta gratuita para preparar los emparejamientos de torneos por equipos (WTC/ETC, 4vs4 a 8vs8): cada jugador puntúa del 1 al 5 cada lista rival y se recomienda defensor, atacantes y emparejamiento ideal.'],
   ['Partidas', '/partidas', 'buscador de rivales: partidas abiertas en tiendas, clubes, en casa u online, por distancia, día y nivel.'],
   ['Comunidad y listas de ejército', '/comunidad', 'listas importadas de la app oficial y fotos de ejércitos pintados.'],
+  ['Noticias', '/noticias', 'novedades de Warhammer 40K y de la plataforma: reglas, puntos, lanzamientos y torneos.'],
   ['Guías de pintura', '/guias', 'guías paso a paso de la comunidad, con las pinturas usadas.'],
   ['Descargas oficiales', '/descargas', 'reglas básicas, faction packs y dataslates de Warhammer 40K.'],
   ['Qué es Administratum', '/sobre', 'descripción de la plataforma y preguntas frecuentes.'],
