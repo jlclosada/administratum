@@ -8,6 +8,7 @@ const UNIQUE_RE = /^\s*unique:\s*/i;
 const DELTA_MARKER_RE = /[▲▼]\s*(?:\([+-]\d+\)\s*)?/g;
 const CARD_SELECTOR = "div.flex.flex-col.space-y-1.m-1";
 const PARENT_TITLE_SELECTOR = 'h3.font-header:not([class*="break-after"])';
+const NON_FACTION_SLUGS = new Set(["core-rules", "update-log"]);
 
 function clean(s) {
   return String(s || "")
@@ -232,8 +233,14 @@ export function parseIndex(html) {
     const image = file ? file[1] : null;
     if (name && !seen.has(slug)) seen.set(slug, { slug, name, image });
   });
-  if (seen.size === 0) throw new Error("No se encontraron ejércitos en el índice del MFM");
-  return { version, factions: [...seen.values()] };
+  // The index also links to pages that aren't armies ("Core Rules", "Update Log").
+  // Armies are the links with a faction illustration; if the markup ever stops
+  // exposing images, fall back to every link except the known non-army pages.
+  const links = [...seen.values()].filter((f) => !NON_FACTION_SLUGS.has(f.slug));
+  const withImage = links.filter((f) => f.image);
+  const factions = withImage.length > 0 ? withImage : links;
+  if (factions.length === 0) throw new Error("No se encontraron ejércitos en el índice del MFM");
+  return { version, factions };
 }
 
 export function parseFaction(html, slug, name, knownFactions = new Set()) {
