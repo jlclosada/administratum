@@ -5,6 +5,7 @@ import { ShareListDialog } from "@/components/community/ShareListDialog";
 import { SharePhotoDialog } from "@/components/community/SharePhotoDialog";
 import { usePhotoFeed } from "@/components/community/usePhotoFeed";
 import { HomeLeftRail } from "@/components/home/HomeLeftRail";
+import { NewsDigestCard, NewsFeedCard } from "@/components/news/NewsCards";
 import {
   GuidesWidget,
   NewsWidget,
@@ -47,7 +48,31 @@ import { Link, useNavigate } from "react-router-dom";
 
 const PAGE = 12;
 
-type FeedItem = { kind: "photo"; at: string; photo: SharedPhoto } | { kind: "list"; at: string; list: CommunityList };
+type FeedItem =
+  | { kind: "photo"; at: string; photo: SharedPhoto }
+  | { kind: "list"; at: string; list: CommunityList }
+  | { kind: "article"; at: string; article: Article }
+  | { kind: "digest"; at: string; articles: Article[] };
+
+/** Runs of three or more consecutive stories collapse into one digest card. */
+function groupNews(items: FeedItem[]): FeedItem[] {
+  const out: FeedItem[] = [];
+  let run: Article[] = [];
+  const flush = () => {
+    if (run.length >= 3) out.push({ kind: "digest", at: run[0]!.createdAt, articles: run });
+    else out.push(...run.map((article) => ({ kind: "article" as const, at: article.createdAt, article })));
+    run = [];
+  };
+  for (const item of items) {
+    if (item.kind === "article") run.push(item.article);
+    else {
+      flush();
+      out.push(item);
+    }
+  }
+  flush();
+  return out;
+}
 
 // ---------------------------------------------------------------------------
 // Composer: "¿Qué estás pintando?"
@@ -240,14 +265,19 @@ export function HomePage() {
   }, [listLimit]);
 
   const hasMore = photos.length > photoLimit || lists.length > listLimit;
-  const feed = useMemo<FeedItem[]>(
-    () =>
-      [
-        ...photos.slice(0, photoLimit).map((photo) => ({ kind: "photo" as const, at: photo.createdAt, photo })),
-        ...lists.slice(0, listLimit).map((list) => ({ kind: "list" as const, at: list.createdAt, list })),
-      ].sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime()),
-    [photos, lists, photoLimit, listLimit],
-  );
+  const feed = useMemo<FeedItem[]>(() => {
+    const community: FeedItem[] = [
+      ...photos.slice(0, photoLimit).map((photo) => ({ kind: "photo" as const, at: photo.createdAt, photo })),
+      ...lists.slice(0, listLimit).map((list) => ({ kind: "list" as const, at: list.createdAt, list })),
+    ];
+    // News join the feed in date order. While older posts remain to be
+    // loaded, older news wait for them so they don't pile up at the end.
+    const oldest = Math.min(...community.map((i) => new Date(i.at).getTime()));
+    const news = articles
+      .filter((a) => !hasMore || new Date(a.createdAt).getTime() >= oldest)
+      .map((article) => ({ kind: "article" as const, at: article.createdAt, article }));
+    return groupNews([...community, ...news].sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime()));
+  }, [photos, lists, photoLimit, listLimit, articles, hasMore]);
   const feedPhotos = useMemo(() => feed.flatMap((i) => (i.kind === "photo" ? [i.photo] : [])), [feed]);
   const viewerIndex = viewerId ? feedPhotos.findIndex((p) => p.id === viewerId) : -1;
 
@@ -328,7 +358,11 @@ export function HomePage() {
           ) : (
             <div className="space-y-5">
               {feed.map((item, i) =>
-                item.kind === "photo" ? (
+                item.kind === "digest" ? (
+                  <NewsDigestCard key={`d-${item.articles[0]!.id}`} articles={item.articles} />
+                ) : item.kind === "article" ? (
+                  <NewsFeedCard key={`a-${item.article.id}`} article={item.article} />
+                ) : item.kind === "photo" ? (
                   <PhotoCard
                     key={`p-${item.photo.id}`}
                     photo={item.photo}

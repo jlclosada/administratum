@@ -17,6 +17,9 @@ const db: Record<string, Record<string, unknown>[]> = {
   unit_catalog: [
     { name: 'Rubric Marines', faction_slug: 'thousand-sons', faction_name: 'Thousand Sons', legends: false, pricing: [{ label: '', costs: [{ models: 5, points: 100 }, { models: 10, points: 200 }] }] },
   ],
+  articles: [
+    { id: '22222222-2222-4222-8222-222222222222', title: 'Nuevo dataslate', excerpt: 'Cambios de reglas & puntos', created_at: '2026-12-01T10:00:00Z', updated_at: '2026-12-01T10:00:00Z', tags: ['puntos'], content: null },
+  ],
   tournaments: [{ id: '11111111-1111-4111-8111-111111111111', name: 'GT Prueba', start_date: '2026-10-30', location: 'Talavera', description: 'Gran torneo', status: 'upcoming' }],
 };
 const q: Query = async (table, query) => {
@@ -35,6 +38,17 @@ describe('prerender', () => {
     expect(page?.body).toContain('Rubric Marines');
     expect(page?.body).toContain('5 miniaturas: 100 pts, 10 miniaturas: 200 pts');
     expect(page?.body).toContain('Athenaean Scrolls — 25 pts');
+  });
+
+  it('lists every story on /noticias and links articles back to it', async () => {
+    const page = await renderPath('/noticias', q);
+    expect(page?.status).toBe(200);
+    expect(page?.title).toBe(app.SEO_NOTICIAS.title);
+    expect(page?.body).toContain('<a href="/articulos/22222222-2222-4222-8222-222222222222">Nuevo dataslate</a>');
+    expect(page?.body).toContain('Cambios de reglas &amp; puntos');
+    expect(JSON.stringify(page?.jsonLd)).toContain('ItemList');
+    const story = await renderPath('/articulos/22222222-2222-4222-8222-222222222222', q);
+    expect(story?.breadcrumbs?.[0]).toEqual(['Noticias', '/noticias']);
   });
 
   it('404s missing content and leaves editors to the app', async () => {
@@ -84,7 +98,7 @@ describe('prerender', () => {
 
   it('uses exactly the same SEO copy as the app', () => {
     expect(server.FACTION_ES).toEqual(FACTION_ES);
-    for (const key of ['SEO_CATALOG', 'SEO_COMPETITIVO', 'SEO_COMUNIDAD', 'SEO_GUIAS', 'SEO_DESCARGAS', 'SEO_POINTS_CHANGES', 'SEO_MATCHES', 'SEO_TORNEOS', 'SEO_ORGANIZAR'] as const) {
+    for (const key of ['SEO_CATALOG', 'SEO_COMPETITIVO', 'SEO_COMUNIDAD', 'SEO_GUIAS', 'SEO_NOTICIAS', 'SEO_DESCARGAS', 'SEO_POINTS_CHANGES', 'SEO_MATCHES', 'SEO_TORNEOS', 'SEO_ORGANIZAR'] as const) {
       expect(server[key]).toEqual(app[key]);
     }
     expect(server.seoFaction('thousand-sons', 'Thousand Sons', 34, 9)).toEqual(app.seoFaction('thousand-sons', 'Thousand Sons', 34, 9));

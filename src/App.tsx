@@ -174,6 +174,11 @@ const ArmyListDetailPage = lazyRoute(() =>
 const ArmyListsPage = lazyRoute(() =>
   import("@/pages/ArmyListsPage").then((m) => ({ default: m.ArmyListsPage })),
 );
+const NewsPage = lazyRoute(() =>
+  import("@/pages/NewsPage").then((m) => ({
+    default: m.NewsPage,
+  })),
+);
 const ArticleDetailPage = lazyRoute(() =>
   import("@/pages/ArticleDetailPage").then((m) => ({
     default: m.ArticleDetailPage,
@@ -284,6 +289,7 @@ const SharedPhotosPage = lazyRoute(() =>
  */
 const publicRoutes = (
   <>
+    <Route path="noticias" element={<NewsPage />} />
     <Route path="articulos/:articleId" element={<ArticleDetailPage />} />
     <Route path="guias" element={<GuidesPage />} />
     <Route path="guias/:guideId" element={<GuideDetailPage />} />

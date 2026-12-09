@@ -4,6 +4,7 @@
  * Keep in sync with `publicRoutes` in App.tsx.
  */
 const PUBLIC_PATHS = [
+  /^\/noticias$/,
   /^\/articulos\/(?!nuevo$)[^/]+$/,
   /^\/guias(\/(?!nueva$)[^/]+)?$/,
   /^\/catalogo-puntos(\/[^/]+){0,2}$/,

@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   Library,
   MessageCircle,
+  Newspaper,
   Palette,
   Shield,
   Swords,
@@ -44,4 +45,5 @@ export const exploreLinks = [
   { to: "/comunidad", icon: Users, label: "Comunidad" },
   { to: "/guias", icon: Brush, label: "Guías de pintura" },
   { to: "/descargas", icon: Download, label: "Descargas" },
+  { to: "/noticias", icon: Newspaper, label: "Noticias" },
 ];

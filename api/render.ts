@@ -267,6 +267,12 @@ export const SEO_GUIAS: SeoCopy = {
     "Tutoriales paso a paso para pintar miniaturas de Warhammer 40K: esquemas de color, pinturas usadas en cada fase y fotos del proceso.",
 };
 
+export const SEO_NOTICIAS: SeoCopy = {
+  title: "Noticias de Warhammer 40K en español",
+  description:
+    "Últimas noticias de Warhammer 40K en español: reglas, cambios de puntos, lanzamientos, torneos y novedades de la comunidad.",
+};
+
 export const SEO_DESCARGAS: SeoCopy = {
   title: "Descargas oficiales de Warhammer 40K: reglas, faction packs y dataslates",
   description:
@@ -615,7 +621,7 @@ async function article(q: Query, id: string): Promise<Page> {
     image: a.cover_image,
     type: 'article',
     breadcrumbs: [
-      ['Noticias', '/'],
+      ['Noticias', '/noticias'],
       [a.title, path],
     ],
     jsonLd: [
@@ -636,6 +642,42 @@ async function article(q: Query, id: string): Promise<Page> {
 ${a.excerpt ? `<p class="lead">${esc(a.excerpt)}</p>` : ''}
 ${a.cover_image ? `<img src="${esc(a.cover_image)}" alt="${esc(a.title)}">` : ''}
 ${richText(a.content)}</article>`,
+  };
+}
+
+async function newsIndex(q: Query): Promise<Page> {
+  const articles = await q('articles', 'select=id,title,excerpt,cover_image,tags,created_at&published=eq.true&order=created_at.desc&limit=100');
+  return {
+    status: 200,
+    ...SEO_NOTICIAS,
+    path: '/noticias',
+    breadcrumbs: [['Noticias', '/noticias']],
+    jsonLd: articles.length
+      ? [
+          {
+            '@type': 'ItemList',
+            itemListElement: articles.slice(0, 30).map((a, i) => ({
+              '@type': 'ListItem',
+              position: i + 1,
+              url: `${SITE}/articulos/${a.id}`,
+              name: a.title,
+            })),
+          },
+        ]
+      : undefined,
+    body: `<h1>Noticias</h1><p>Novedades de ${GAME} y de ${NAME}: reglas, puntos, lanzamientos, torneos y comunidad.</p>
+${
+  articles.length
+    ? `<ul>${articles
+        .map(
+          (a) =>
+            `<li>${link(`/articulos/${a.id}`, a.title)} <small><time datetime="${esc(a.created_at)}">${esc(fmtDate(a.created_at))}</time></small>${
+              a.excerpt ? `<br><small>${esc(summarize(a.excerpt, 160))}</small>` : ''
+            }</li>`,
+        )
+        .join('')}</ul>`
+    : '<p>Aún no hay noticias.</p>'
+}`,
   };
 }
 
@@ -1095,7 +1137,7 @@ ${section(
   ['Más listas', '/comunidad'],
 )}
 ${section('Guías de pintura', guides.map((g) => link(`/guias/${g.id}`, g.title)), ['Todas las guías', '/guias'])}
-${section('Noticias', articles.map((a) => link(`/articulos/${a.id}`, a.title)))}
+${section('Noticias', articles.map((a) => link(`/articulos/${a.id}`, a.title)), ['Todas las noticias', '/noticias'])}
 <h2>Preguntas frecuentes</h2>
 ${HOME_FAQ.map(([question, answer]) => `<h3>${esc(question)}</h3><p>${esc(answer)}</p>`).join('\n')}`,
   };
@@ -1467,6 +1509,7 @@ export async function renderPath(path: string, q: Query): Promise<Page | null> {
   if (parts.length === 0) return home(q);
   if (a === 'catalogo-puntos' && parts.length === 2) return catalogFaction(q, b);
   if (a === 'catalogo-puntos' && parts.length === 3) return catalogUnit(q, b, c);
+  if (a === 'noticias' && parts.length === 1) return newsIndex(q);
   if (a === 'articulos' && parts.length === 2) return article(q, b);
   if (a === 'guias' && parts.length === 1) return guidesIndex(q);
   if (a === 'guias' && parts.length === 2) return guide(q, b);
@@ -1494,6 +1537,7 @@ export async function renderPath(path: string, q: Query): Promise<Page | null> {
 // ---------------------------------------------------------------------------
 
 const NAV: [string, string][] = [
+  ['Noticias', '/noticias'],
   ['Catálogo de puntos', '/catalogo-puntos'],
   ['Competitivo', '/competitivo'],
   ['Comunidad', '/comunidad'],

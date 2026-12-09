@@ -68,6 +68,12 @@ export const SEO_GUIAS: SeoCopy = {
     "Tutoriales paso a paso para pintar miniaturas de Warhammer 40K: esquemas de color, pinturas usadas en cada fase y fotos del proceso.",
 };
 
+export const SEO_NOTICIAS: SeoCopy = {
+  title: "Noticias de Warhammer 40K en español",
+  description:
+    "Últimas noticias de Warhammer 40K en español: reglas, cambios de puntos, lanzamientos, torneos y novedades de la comunidad.",
+};
+
 export const SEO_DESCARGAS: SeoCopy = {
   title: "Descargas oficiales de Warhammer 40K: reglas, faction packs y dataslates",
   description:

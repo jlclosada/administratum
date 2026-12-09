@@ -76,6 +76,10 @@
       "destination": "/api/render?path=/catalogo-puntos/:slug/:unit"
     },
     {
+      "source": "/noticias",
+      "destination": "/api/render?path=/noticias"
+    },
+    {
       "source": "/articulos/:id",
       "destination": "/api/render?path=/articulos/:id"
     },

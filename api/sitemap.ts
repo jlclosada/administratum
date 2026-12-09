@@ -22,6 +22,7 @@ export const STATIC_ENTRIES: SitemapEntry[] = [
   { path: '/competitivo/torneos', changefreq: 'daily', priority: 0.8 },
   { path: '/competitivo/organizar', changefreq: 'monthly', priority: 0.7 },
   { path: '/comunidad', changefreq: 'daily', priority: 0.8 },
+  { path: '/noticias', changefreq: 'daily', priority: 0.8 },
   { path: '/guias', changefreq: 'weekly', priority: 0.8 },
   { path: '/descargas', changefreq: 'weekly', priority: 0.6 },
   { path: '/partidas', changefreq: 'daily', priority: 0.8 },
